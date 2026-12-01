@@ -97,7 +97,7 @@ The bundled Folder Notes plugin opens this index by clicking the `lessons` folde
 
 A lesson should be **beautiful**, with clean, readable typography and layout, since the user will return to these later to review. Think Tufte.
 
-The lesson should be short, and completable very quickly. Learners' working memory is very small, and we need to stay within it. But each lesson should give the user a single tangible win that they can build on. It should be directly tied to the mission, and should be in the user's zone of proximal development.
+Learners' working memory is very small, and we need to stay within it. But each lesson should give the user a single tangible win that they can build on. It should be directly tied to the mission, and should be in the user's zone of proximal development.
 
 Open numbered `.html` lessons directly in Obsidian with the bundled Style HTML Viewer. If it is unavailable, help the student enable it under Community plugins; existing vault settings are preserved by the installer. Preserve Obsidian's Markdown sanitization; scripts belong in the dedicated HTML viewer.
 
