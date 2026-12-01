@@ -20,7 +20,7 @@ Exposure is a valid activity to record, with understanding explicitly unverified
 {Where they stopped, unfinished work, and the specific recall or follow-up the evidence calls for.}
 ```
 
-Use only fields that apply. Include actual time spent when known, and distinguish it from the planned budget. Label work done outside Pi and prior knowledge as self-reported until verified. Ask about missing activity rather than inferring it from file timestamps, lesson numbering, or the planned date.
+Use only fields that apply. Include actual time spent when known, and distinguish it from the planned budget. Label work done outside tutoring sessions and prior knowledge as self-reported until verified. Ask about missing activity rather than inferring it from file timestamps, lesson numbering, or the planned date.
 
 ## Evidence
 

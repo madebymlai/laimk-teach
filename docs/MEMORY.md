@@ -4,17 +4,17 @@ Status: course scaffolding and the adapted Teach loading instructions are provis
 
 ## What must survive
 
-Matt Pocock's Teach organizes learning in a persistent, multi-session workspace. Pi Teach preserves that model: the next session should know why the student is learning, what resources to trust, what terminology has been established, what has been demonstrated, which misconceptions remain, and how the student prefers to work.
+Matt Pocock's Teach organizes learning in a persistent, multi-session workspace. laimk-teach preserves that model: the next session should know why the student is learning, what resources to trust, what terminology has been established, what has been demonstrated, which misconceptions remain, and how the student prefers to work.
 
-Course files are the authoritative learning memory. Pi conversation history, compaction summaries, and extension custom entries help resume the immediate interaction.
+Course files are the authoritative learning memory. The agent's conversation history and compaction summaries help resume the immediate interaction.
 
-The installer creates one subject vault per folder: `cwd/<subject>/`. Each vault maintains its own mission, learning records, progress, and local `.pi/` resources.
+The installer creates one subject vault per folder: `cwd/<subject>/`. Each vault maintains its own mission, learning records, progress, and the chosen agent's local resources (`.pi/`, `.claude/` or `.agents/`).
 
 ## The persistent documents
 
 | Document | Meaning and ownership |
 | --- | --- |
-| `COURSE.md` | Personal exam goal, observable success criteria, syllabus, assessment format/dates, constraints, availability, teaching preferences, course notation, and unresolved questions. Apply the update gate in [COURSE-FORMAT.md](../skills/teach/COURSE-FORMAT.md) before each edit. |
+| `COURSE.md` | Personal exam goal, observable success criteria, syllabus, assessment format/dates, constraints, availability, teaching preferences, course notation, and unresolved questions. Apply the update gate in [COURSE-FORMAT.md](../teach/COURSE-FORMAT.md) before each edit. |
 | `SOURCES.md` | Annotated source index: what each source covers, when to use it, exact references, and gaps. Includes lecturer PDFs, exercise sheets, past papers, and appropriate human resources such as office hours. |
 | `Roadmap.md` | The agreed timeline from onboarding through exam day: dates, objectives, planned practice, review, and checkpoints. Edited only through explicit replanning. |
 | `learning-records/NNNN-slug.md` | What the student actually studied and did, how they approached it, assistance, recall results, insights, and difficulties. Includes supporting work, feedback, and the continuation point. |
@@ -23,7 +23,7 @@ These documents consolidate Teach's goal, resource, and preference memory into t
 
 - Optional `GLOSSARY.md`: compressed terminology established with the learner. Add terms after demonstrated understanding and revise definitions as it deepens. Course-wide notation lives in `COURSE.md`; current recall is checked through review.
 - Student work and feedback belong in the relevant learning record, with attachments when needed.
-- `topics/`: source-grounded learning-outcome sheets following [TOPIC-FORMAT.md](../skills/teach/TOPIC-FORMAT.md). They define required knowledge, skills, prerequisites, and verification criteria, not teaching explanations or personal mastery.
+- `topics/`: source-grounded learning-outcome sheets following [TOPIC-FORMAT.md](../teach/TOPIC-FORMAT.md). They define required knowledge, skills, prerequisites, and verification criteria, not teaching explanations or personal mastery.
 - `lessons/lessons.md`: the navigation index, grouped under headings linking to topic learning-outcome sheets. Its entries identify existing lessons, not lessons studied.
 - `lessons/0001-slug.html`: sequentially numbered HTML teaching units, each developing one capability through explanation, practice, and feedback. Lesson scope and selection are adapted using learning records.
 
@@ -65,27 +65,27 @@ Before teaching after startup, a new session, compaction, or a course switch:
 
 Start with direct files. Small courses can load all learning records. If growth later requires an index, use a rebuildable navigation aid with coverage and freshness checks. Read the relevant source records and check retrieval coverage before concluding that history is absent.
 
-The setup provisions the university-adapted `teach` skill and an explicit Pi context pointer/loading path. The skill owns these reads when teaching starts or resumes, including after compaction and course switches. It uses the roadmap to scope the session and learning records to preserve continuity.
+The setup provisions the university-adapted `teach` skill and an explicit `AGENTS.md` context pointer/loading path. The skill owns these reads when teaching starts or resumes, including after compaction and course switches. It uses the roadmap to scope the session and learning records to preserve continuity.
 
 ## Updating memory
 
 - Persist actual work and evidence at meaningful milestones and stopping points so the continuation point survives interruptions.
 - Create `Roadmap.md` during onboarding and edit it only through explicit, agreed replanning. Ordinary completion, recall outcomes, and local session adjustments belong in learning records; leave timeline rows unchanged.
 - Within a learning record, distinguish the student's original work from corrections and feedback. Feedback must not replace their answer with the tutor's solution.
-- Apply [COURSE-FORMAT.md](../skills/teach/COURSE-FORMAT.md) when updating the course profile; update `SOURCES.md` when source coverage or reliability changes.
+- Apply [COURSE-FORMAT.md](../teach/COURSE-FORMAT.md) when updating the course profile; update `SOURCES.md` when source coverage or reliability changes.
 - Keep updates visible and allow corrections. Confirm changes to the student's goals and consequential planning trade-offs.
-- Re-read before writing and detect conflicting edits. Pi and Obsidian share files; neither should silently overwrite the other's changes.
+- Re-read before writing and detect conflicting edits. The agent and Obsidian share files; neither should silently overwrite the other's changes.
 - Use one writer for shared learning state. Research and visualization helpers return findings to that writer.
 
 Derive session briefings and progress summaries from the timeline and learning evidence, retaining dates, assistance, and verification status. Keep those summaries in chat rather than adding progress state to the roadmap.
 
 ## Provisioning
 
-Vault setup provisions the adapted `teach` skill, reusable templates, and Pi memory-loading instructions using the consolidated file names. Adding a course creates `COURSE.md`, `SOURCES.md`, and an unplanned `Roadmap.md` scaffold. During onboarding, populate the course context from student answers and verified sources, then agree the full exam timeline using `skills/teach/ROADMAP-FORMAT.md` (installed under `.pi/skills/teach/`). Create optional reference documents as the course needs them.
+Vault setup provisions the adapted `teach` skill, reusable templates, and memory-loading instructions using the consolidated file names. Adding a course creates `COURSE.md`, `SOURCES.md`, and an unplanned `Roadmap.md` scaffold. During onboarding, populate the course context from student answers and verified sources, then agree the full exam timeline using `teach/ROADMAP-FORMAT.md` (installed beside the agent's `SKILL.md`). Create optional reference documents as the course needs them.
 
 `learning-records/` can be created lazily when the first genuine record is written, as in the source skill. Empty templates must not contain fictional prior knowledge, capabilities, or learning records. Re-running setup preserves existing state.
 
-Support both resuming a Pi session and starting an entirely fresh session against the same course. Persistent memory remains readable and editable in Obsidian without a database or chat-log plugin.
+Support both resuming an agent session and starting an entirely fresh session against the same course. Persistent memory remains readable and editable in Obsidian without a database or chat-log plugin.
 
 ## Continuity acceptance tests
 
@@ -93,7 +93,7 @@ These are live behavioral checks; installer and resource-loading tests do not es
 
 - **Initial timeline:** with confirmed dates, syllabus, sources, and availability, onboarding proposes a complete dated route through exam day, including recall, lesson objectives, exact practice where sources permit, independent checkpoints, review, and buffer time. It obtains agreement before saving the initial plan; an unknown or past exam date triggers clarification.
 - **Timed routine:** given 90 minutes and a previous lesson with a persistent misconception, the briefing names that recall target, the next lesson objective and source pages, and specific practice. All phases, breaks, correction, and closing fit within the available time. Results are assessed after the student's attempt.
-- **No exercise sheets:** given a conceptual chapter, the tutor creates source-grounded practice and collects a full explanation through `ask_user_question` without options. It waits for the answer, assesses accuracy, completeness, and reasoning, and records the student's response, assistance, and remaining gaps. Multiple-choice checks use Quiz; the timeline stays unchanged.
+- **No exercise sheets:** given a conceptual chapter, the tutor creates source-grounded practice and collects a full explanation as an open response (Pi's `ask_user_question` without options; a chat question elsewhere). It waits for the answer, assesses accuracy, completeness, and reasoning, and records the student's response, assistance, and remaining gaps. Multiple-choice checks use Quiz in Pi, and the agent's question tool graded in chat elsewhere; the timeline stays unchanged.
 - **Stable roadmap:** save the roadmap bytes before an ordinary session. Complete a lesson, attempt exercises, correct a misconception, and create a follow-up lesson if needed. Learning records reflect the actual work and the folder index lists the new lesson under its linked topic heading; the roadmap bytes remain unchanged.
 - **Partial work:** stop after reading a lesson and starting an exercise. The record identifies both activities and the stopping point, with understanding unverified. A fresh session resumes from that evidence instead of assuming the day's planned work was completed.
 - **Explicit replanning:** simulate missed sessions or changed availability that make the remaining schedule unworkable. The tutor presents the mismatch and trade-offs, leaves the roadmap unchanged until approval, then revises affected future rows and checkpoints consistently with a dated reason. Existing learning records remain intact.

@@ -1,6 +1,6 @@
 # Roadmap
 
-No timeline agreed yet. During onboarding, `teach` confirms the course facts and availability, then builds the dated plan through exam day using `.pi/skills/teach/ROADMAP-FORMAT.md`.
+No timeline agreed yet. During onboarding, `teach` confirms the course facts and availability, then builds the dated plan through exam day using `{{skill_dir}}/ROADMAP-FORMAT.md`.
 
 Once agreed, this timeline changes only through explicit replanning. Actual study, results, and continuation are recorded in `learning-records/`.
 

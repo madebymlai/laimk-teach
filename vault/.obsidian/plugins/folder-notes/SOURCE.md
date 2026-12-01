@@ -1,6 +1,6 @@
 # Folder Notes 1.8.26
 
-Unmodified release by Lost Paul, bundled as a separate third-party Obsidian plugin under GNU AGPL v3; see `LICENSE`. Pi Teach's configuration is supplied separately as `data.json` by the vault template.
+Unmodified release by Lost Paul, bundled as a separate third-party Obsidian plugin under GNU AGPL v3; see `LICENSE`. laimk-teach's configuration is supplied separately as `data.json` by the vault template.
 
 - Release and executable assets: https://github.com/LostPaul/obsidian-folder-notes/releases/tag/1.8.26
 - Corresponding source, build scripts, and dependency lockfile: https://github.com/LostPaul/obsidian-folder-notes/tree/1.8.26

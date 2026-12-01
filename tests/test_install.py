@@ -12,20 +12,23 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 INSTALLER = ROOT / "install.py"
+SKILL_DIRS = {"pi": ".pi/skills/teach", "claude": ".claude/skills/teach", "antigravity": ".agents/skills/teach"}
 
 
 class InstallerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.cwd = Path(self.temp.name)
+        self.cwd = Path(self.temp.name) / "work"
+        self.cwd.mkdir()
 
-    def install(self, *args, answer="Algoritmi e complessità\n", home=None):
+    def install(self, *args, agent="pi", answer="Algoritmi e complessità\n", home=None):
         env = os.environ.copy()
-        if home is not None:
-            env["HOME"] = str(home)
+        env.pop("CLAUDE_CONFIG_DIR", None)
+        # A fresh HOME keeps the developer's own agent configuration out of every test.
+        env["HOME"] = str(home if home is not None else self.cwd.parent / "home")
         return subprocess.run(
-            [sys.executable, str(INSTALLER), *args],
+            [sys.executable, str(INSTALLER), agent, *args],
             cwd=self.cwd,
             env=env,
             input=answer,
@@ -36,29 +39,49 @@ class InstallerTests(unittest.TestCase):
         )
 
     def test_prompts_for_subject_and_installs_inside_that_folder(self):
-        result = self.install()
+        for agent, skill_dir in SKILL_DIRS.items():
+            with self.subTest(agent=agent):
+                self.cwd = Path(tempfile.mkdtemp(dir=self.temp.name))
+                result = self.install(agent=agent)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Subject", result.stdout)
+                vault = self.cwd / "Algoritmi e complessità"
+                self.assertEqual(list(self.cwd.iterdir()), [vault])
+                self.assertIn("Algoritmi e complessità", (vault / "COURSE.md").read_text())
+                self.assertIn(f"`{skill_dir}/ROADMAP-FORMAT.md`", (vault / "Roadmap.md").read_text())
+                for name in ("SOURCES.md", "Roadmap.md"):
+                    self.assertTrue((vault / name).is_file(), name)
+                self.assertIn(f"`{skill_dir}/SKILL.md`", (vault / "AGENTS.md").read_text())
+                for name in ("Sources", "topics", "lessons", "assets", "learning-records", ".obsidian"):
+                    self.assertTrue((vault / name).is_dir(), name)
+                self.assertEqual(list((vault / "learning-records").iterdir()), [])
+                json.loads((vault / ".obsidian/app.json").read_text())
+                for path in (ROOT / "teach").iterdir():
+                    self.assertEqual((vault / skill_dir / path.name).read_bytes(), path.read_bytes(), path.name)
+                overlay = ROOT / agent / "vault"
+                for path in overlay.rglob("*"):
+                    if path.is_file():
+                        relative = path.relative_to(overlay)
+                        self.assertEqual((vault / relative).read_bytes(), path.read_bytes(), str(relative))
+                self.assertEqual(
+                    sorted(path.relative_to(vault).parts[0] for path in vault.glob(".*")),
+                    sorted({".obsidian", skill_dir.split("/")[0]}),
+                    "Only the agent's own configuration directory sits beside .obsidian",
+                )
+
+    def test_pi_vault_adds_quiz_without_duplicating_ask_user_question(self):
+        result = self.install(answer="MDL\n")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Subject", result.stdout)
-        vault = self.cwd / "Algoritmi e complessità"
-        self.assertEqual(list(self.cwd.iterdir()), [vault])
-        self.assertIn("Algoritmi e complessità", (vault / "COURSE.md").read_text())
-        for name in ("SOURCES.md", "Roadmap.md", "AGENTS.md"):
-            self.assertTrue((vault / name).is_file(), name)
-        for name in ("Sources", "topics", "lessons", "assets", "learning-records", ".obsidian"):
-            self.assertTrue((vault / name).is_dir(), name)
-        self.assertEqual(list((vault / "learning-records").iterdir()), [])
-        json.loads((vault / ".obsidian/app.json").read_text())
-        for name in ("SKILL.md", "GLOSSARY-FORMAT.md", "LEARNING-RECORD-FORMAT.md", "TOPIC-FORMAT.md", "agents/openai.yaml"):
-            self.assertTrue((vault / ".pi/skills/teach" / name).is_file(), f"Missing bundled format: {name}")
-            self.assertEqual(
-                (vault / ".pi/skills/teach" / name).read_bytes(),
-                (ROOT / "skills/teach" / name).read_bytes(),
-            )
-        self.assertEqual(
-            (vault / ".pi/extensions/quiz.ts").read_bytes(),
-            (ROOT / "extensions/quiz.ts").read_bytes(),
-        )
+        vault = self.cwd / "MDL"
+        self.assertTrue((vault / ".pi/extensions/quiz.ts").is_file())
+        self.assertTrue((vault / ".pi/skills/teach/agents/openai.yaml").is_file())
         self.assertFalse((vault / ".pi/extensions/ask-user-question.ts").exists())
+
+    def test_claude_vault_imports_agents_md(self):
+        result = self.install(agent="claude", answer="MDL\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual((self.cwd / "MDL/CLAUDE.md").read_text(), "@AGENTS.md\n")
+        self.assertIn("/teach", result.stdout)
 
     def test_seeds_lesson_folder_index_without_inventing_content(self):
         result = self.install(answer="MDL\n")
@@ -115,8 +138,41 @@ class InstallerTests(unittest.TestCase):
                      "syncFolderName", "syncMove", "syncDelete"):
             self.assertFalse(settings[name], name)
 
+    def test_claude_settings_turn_off_user_plugins_and_skills(self):
+        home = self.cwd.parent / 'Home "quotes" è'
+        config = home / ".claude"
+        (config / "skills/grill-me").mkdir(parents=True)
+        (config / "skills/grill-me/SKILL.md").write_text("---\nname: grill-me\n---\n")
+        (config / "skills/notes-only").mkdir()
+        user_settings = '{"enabledPlugins": {"laimk@laimk-config": true, "off@market": false}, "model": "opus"}\n'
+        (config / "settings.json").write_text(user_settings)
+        result = self.install(agent="claude", answer="MDL\n", home=home)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        settings = json.loads((self.cwd / "MDL/.claude/settings.json").read_text())
+        self.assertEqual(settings, {
+            "enabledPlugins": {"laimk@laimk-config": False},
+            "skillOverrides": {"grill-me": "off"},
+        })
+        self.assertEqual((config / "settings.json").read_text(), user_settings)
+
+    def test_claude_settings_are_empty_without_user_configuration(self):
+        result = self.install(agent="claude", answer="MDL\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads((self.cwd / "MDL/.claude/settings.json").read_text()), {})
+
+    def test_antigravity_vault_writes_no_settings(self):
+        result = self.install(agent="antigravity", answer="MDL\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual([path.name for path in (self.cwd / "MDL/.agents").iterdir()], ["skills"])
+        self.assertIn("agy", result.stdout)
+
+    def test_unknown_agent_is_rejected_before_any_writes(self):
+        result = self.install(agent="codex", answer="MDL\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(list(self.cwd.iterdir()), [])
+
     def test_subject_settings_filter_global_extensions_and_skills(self):
-        home = self.cwd / 'Home "quotes" è'
+        home = self.cwd.parent / 'Home "quotes" è'
         result = self.install(answer="MDL\n", home=home)
         self.assertEqual(result.returncode, 0, result.stderr)
         settings = json.loads((self.cwd / "MDL/.pi/settings.json").read_text())
@@ -203,9 +259,21 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(sorted(vault.rglob("*")), before)
 
     def test_installed_teach_uses_consolidated_course_files_and_bundled_formats(self):
-        result = self.install(answer="MDL\n")
-        self.assertEqual(result.returncode, 0, result.stderr)
-        skill_dir = self.cwd / "MDL/.pi/skills/teach"
+        for agent, relative in SKILL_DIRS.items():
+            with self.subTest(agent=agent):
+                self.cwd = Path(tempfile.mkdtemp(dir=self.temp.name))
+                result = self.install(agent=agent, answer="MDL\n")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.check_teach(self.cwd / "MDL" / relative)
+
+    def test_only_pi_teach_names_pi_tools(self):
+        for agent, relative in SKILL_DIRS.items():
+            skill = (ROOT / agent / "vault" / relative / "SKILL.md").read_text()
+            for pi_only in ("`quiz`", "ask_user_question", " Pi "):
+                with self.subTest(agent=agent, name=pi_only):
+                    self.assertEqual(pi_only in skill, agent == "pi")
+
+    def check_teach(self, skill_dir):
         skill = (skill_dir / "SKILL.md").read_text()
         for reference in ("COURSE.md", "SOURCES.md", "Roadmap.md", "topics/", "lessons/lessons.md", "learning-records/"):
             self.assertIn(reference, skill)

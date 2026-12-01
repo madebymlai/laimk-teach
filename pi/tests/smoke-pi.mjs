@@ -1,4 +1,4 @@
-// Usage: node tests/smoke-pi.mjs /path/to/pi-coding-agent/dist/index.js
+// Usage: node pi/tests/smoke-pi.mjs /path/to/pi-coding-agent/dist/index.js
 // Loads only a disposable vault's resources; no model requests or global config.
 import assert from "node:assert/strict";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from "node:fs";
@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 if (!process.argv[2]) throw new Error("Pass the installed Pi dist/index.js path.");
 const pi = await import(pathToFileURL(resolve(process.argv[2])).href);
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const temporary = mkdtempSync(join(tmpdir(), "pi-teach-smoke-"));
 try {
   const home = join(temporary, "home");
@@ -32,7 +32,7 @@ try {
   const disabledSkills = [addGlobalSkill("codebase-design")];
   const globalSettings = '{"theme":"light"}\n';
   writeFileSync(join(agentDir, "settings.json"), globalSettings);
-  const installed = spawnSync("python3", [join(root, "install.py")], {
+  const installed = spawnSync("python3", [join(root, "install.py"), "pi"], {
     cwd: temporary, input: "Smoke test\n", encoding: "utf8",
     env: { ...process.env, HOME: home },
   });

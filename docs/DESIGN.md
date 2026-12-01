@@ -1,4 +1,4 @@
-# Pi Teach — university study workspace
+# laimk-teach — university study workspace
 
 Status: **initial provisioning implemented**; rendering and live teaching validation remain open. Installer usage: [README.md](../README.md). User-provided references: [SOURCES.md](SOURCES.md).
 
@@ -12,10 +12,10 @@ Help a computer-science university student organize daily study and prepare for 
 - **Use Matt Pocock's `teach` skill as the teaching entry point.** It owns onboarding, the timed recall → lesson → practice routine, teaching, and continuity.
 - **Keep planned and actual work separately owned.** `Roadmap.md` is the agreed timeline built during onboarding, edited only through explicit replanning. `learning-records/` captures what actually happened, how the student worked, and where to continue.
 - Course materials include lesson PDFs and exercises when available.
-- **Topics** are learning-outcome sheets in Obsidian Markdown, specifying source-grounded requirements rather than teaching the theory. Authoring follows [TOPIC-FORMAT.md](../skills/teach/TOPIC-FORMAT.md).
+- **Topics** are learning-outcome sheets in Obsidian Markdown, specifying source-grounded requirements rather than teaching the theory. Authoring follows [TOPIC-FORMAT.md](../teach/TOPIC-FORMAT.md).
 - **Lessons** are sequentially numbered HTML teaching units following Matt Pocock's Teach convention: `lessons/0001-slug.html`. They open inside Obsidian alongside topic notes and course PDFs.
-- `install.py` asks for the subject name and provisions one vault at `cwd/<subject>/`, including the adapted Teach skill and Quiz extension under that vault's `.pi/`.
-- **Pi runs alongside Obsidian.** Pi handles tutoring and planning; Obsidian displays and stores the study workspace.
+- `install.py <agent>` asks for the subject name and provisions one vault at `cwd/<subject>/` for Pi, Claude Code or Antigravity, including the Teach skill adapted to that agent under its project directory, and Pi's Quiz extension in Pi vaults.
+- **The agent runs alongside Obsidian.** The agent handles tutoring and planning; Obsidian displays and stores the study workspace.
 - **Provision Matt Pocock-style stateful teaching memory as a core capability.** `COURSE.md` holds the goal, course facts, constraints, and preferences; `SOURCES.md` indexes trusted material; `learning-records/` preserves learning insights. These steer fresh sessions as well as resumed ones. Proposed contract: [MEMORY.md](MEMORY.md).
 - `/home/laimk/git/computer-science/MDL/` is a reference in place. Do not clone, copy, or migrate it without approval.
 - Style HTML Viewer 1.0.5 is the selected lesson viewer, following a disposable-vault test in Obsidian 1.13.7 on Linux. Folder Notes 1.8.26 opens the topic-grouped `lessons/lessons.md` index by folder click; its runtime validation is pending.
@@ -66,7 +66,7 @@ Original sources, official scope and exam facts, course notation, source-page ma
 
 ### Teaching flow
 
-The `teach` skill reads `COURSE.md`, `SOURCES.md`, the fixed timeline, and actual learning records. It compares planned work with the continuation point, then names the recall targets, next lesson, source pages, exercises, and minutes for each phase. Confirmed exam requirements and estimates remain labelled in the course material. The detailed startup and session instructions live in `skills/teach/SKILL.md`.
+The `teach` skill reads `COURSE.md`, `SOURCES.md`, the fixed timeline, and actual learning records. It compares planned work with the continuation point, then names the recall targets, next lesson, source pages, exercises, and minutes for each phase. Confirmed exam requirements and estimates remain labelled in the course material. The detailed startup and session instructions live in each agent's `SKILL.md`, for example `pi/vault/.pi/skills/teach/SKILL.md`.
 
 ### Stateful teaching memory
 
@@ -95,10 +95,10 @@ cwd/<subject>/
 │   └── lessons.md
 ├── assets/
 ├── .obsidian/app.json
-└── .pi/
-    ├── settings.json
+└── .pi/ | .claude/ | .agents/   # the chosen agent's project directory
+    ├── settings.json          # Pi and Claude Code
     ├── skills/teach/
-    └── extensions/quiz.ts
+    └── extensions/quiz.ts     # Pi only
 ```
 
 - Memory documents preserve Teach's stateful behavior through the consolidated ownership defined in [MEMORY.md](MEMORY.md).
@@ -118,13 +118,13 @@ The `pi-teach` software repository stays separate from the student's vault. Its 
 
 ### Topics and lessons
 
-A topic page defines concrete learning outcomes supported by course sources. For example, `topics/induction.md` names the principle to recall and requires constructing an induction proof with a valid base, a stated hypothesis, and a justified step on a new problem. It specifies entry prerequisites and what an adequate attempt must demonstrate, but leaves the explanation and worked proof to lessons. The authoring contract is [TOPIC-FORMAT.md](../skills/teach/TOPIC-FORMAT.md); targets remain separate from the student's actual performance.
+A topic page defines concrete learning outcomes supported by course sources. For example, `topics/induction.md` names the principle to recall and requires constructing an induction proof with a valid base, a stated hypothesis, and a justified step on a new problem. It specifies entry prerequisites and what an adequate attempt must demonstrate, but leaves the explanation and worked proof to lessons. The authoring contract is [TOPIC-FORMAT.md](../teach/TOPIC-FORMAT.md); targets remain separate from the student's actual performance.
 
 A lesson develops a tightly-scoped capability through a short teaching sequence adapted to the learner. For example, `lessons/0001-first-induction-proof.html` introduces a motivated example, explains the reasoning, and provides practice with feedback. Several lessons can develop different capabilities within one topic.
 
-Number lessons sequentially within each course using `0001-<dash-case-name>.html`, following the source skill. Preserve numbers when replanning. Sessions resolve the timeline's objective through `lessons/lessons.md`, grouped under linked topic headings. Creating a new lesson updates this folder note without editing the roadmap. The index format and maintenance instructions live in `skills/teach/SKILL.md`.
+Number lessons sequentially within each course using `0001-<dash-case-name>.html`, following the source skill. Preserve numbers when replanning. Sessions resolve the timeline's objective through `lessons/lessons.md`, grouped under linked topic headings. Creating a new lesson updates this folder note without editing the roadmap. The index format and maintenance instructions live in each agent's `SKILL.md`.
 
-Each lesson cites authoritative sources, links related lessons and references, and invites follow-up questions in Pi. Use readable typography and a consistent shared stylesheet. Reuse existing assets when authoring new lessons.
+Each lesson cites authoritative sources, links related lessons and references, and invites follow-up questions to the agent. Use readable typography and a consistent shared stylesheet. Reuse existing assets when authoring new lessons.
 
 ### Source fidelity
 
@@ -138,7 +138,7 @@ Each lesson cites authoritative sources, links related lessons and references, a
 
 ## Roadmap and teaching sessions
 
-During onboarding, `teach` establishes the current date, confirmed exam requirements, syllabus, sources, prior learning, and availability. It proposes a complete dated timeline through exam day and saves it after agreement. The creation and replanning procedure lives in `skills/teach/ROADMAP-FORMAT.md`.
+During onboarding, `teach` establishes the current date, confirmed exam requirements, syllabus, sources, prior learning, and availability. It proposes a complete dated timeline through exam day and saves it after agreement. The creation and replanning procedure lives in `teach/ROADMAP-FORMAT.md`.
 
 Invoke `teach` to continue studying. Each ordinary session reads the timeline and actual learning records, gives the timed briefing, conducts the work, and records what happened. The roadmap remains unchanged, including when a local explanation or recall task needs adjustment. Explicit replanning handles changes to the dated schedule.
 
@@ -173,7 +173,7 @@ The ordinary routine has three timed phases: closed-note recall of the previous 
 
 There must be one authoritative location for each course fact and each learning record, including its supporting evidence. Progress summaries are derived from learning records. Keep actual completion marks, last-studied pointers, and daily progress summaries out of the roadmap; its only state is the agreed plan and explicit revisions.
 
-A flashcard scheduler, if adopted, owns card review state. Pi uses that schedule when planning the day and assesses exercise readiness through learning records.
+A flashcard scheduler, if adopted, owns card review state. The agent uses that schedule when planning the day and assesses exercise readiness through learning records.
 
 ## Rendering: Obsidian topics and HTML lessons
 
@@ -195,24 +195,25 @@ HTML lessons open directly in an Obsidian tab or split pane using the bundled St
 
 Obsidian sanitizes HTML inside Markdown notes, including scripts. Use the dedicated lesson viewer and preserve Markdown sanitization.
 
-Test navigation from the lessons folder to its Markdown index, from linked headings to topic learning-outcome sheets, and from index entries to HTML lessons and back, plus source links and rendering of mathematics, diagrams, and interactive exercises inside Obsidian. Validate the results handoff before using lesson activity as learning evidence. Until then, the student brings their work back to Pi for review.
+Test navigation from the lessons folder to its Markdown index, from linked headings to topic learning-outcome sheets, and from index entries to HTML lessons and back, plus source links and rendering of mathematics, diagrams, and interactive exercises inside Obsidian. Validate the results handoff before using lesson activity as learning evidence. Until then, the student brings their work back to the agent for review.
 
 ## Setup script
 
 Implemented in `install.py` using the Python standard library:
 
-- Ask for one subject folder name and create `cwd/<subject>/`; spaces and Unicode are supported.
+- Take the agent (`pi`, `claude` or `antigravity`) as an argument, then ask for one subject folder name and create `cwd/<subject>/`; spaces and Unicode are supported.
 - Preview the same destination with `--dry-run` without writing files.
 - Create course-memory scaffolding, content directories, an empty `lessons/lessons.md` folder note, and Obsidian configuration including Style HTML Viewer and Folder Notes in the default community-plugin selection. Copy the pinned plugins with licenses and source directions. Folder Notes settings use inside-folder Markdown notes and disable automatic creation and rename/move/delete synchronization.
-- Copy the adapted `teach` skill with all supporting formats and metadata into `.pi/skills/teach/`, and Quiz into `.pi/extensions/quiz.ts`.
-- Generate subject-local `.pi/settings.json` using the installing user's home path. Keep global Ask User Question, Web Search, and Web Fetch; exclude other auto-discovered extensions under `~/.pi/agent/extensions/`, including CBMem. Keep local Quiz enabled. Global configuration and extension files remain unchanged. Existing project settings are preserved; global package-based extensions are outside this directory filter.
+- Copy the shared formats in `teach/` and the agent's own `SKILL.md` into its skill directory: `.pi/skills/teach/`, `.claude/skills/teach/` or `.agents/skills/teach/`. Copy the agent's `vault/` overlay over the shared `vault/`: its `AGENTS.md`, Pi's Quiz at `.pi/extensions/quiz.ts`, and Claude Code's `CLAUDE.md` import.
+- For Claude Code, generate `.claude/settings.json` turning off the plugins and personal skills the user has enabled at install time; see [claude/README.md](../claude/README.md). Antigravity gets no settings file.
+- For Pi, generate subject-local `.pi/settings.json` using the installing user's home path. Keep global Ask User Question, Web Search, and Web Fetch; exclude other auto-discovered extensions under `~/.pi/agent/extensions/`, including CBMem. Keep local Quiz enabled. Global configuration and extension files remain unchanged. Existing project settings are preserved; global package-based extensions are outside this directory filter.
 - Install an `AGENTS.md` context pointer for the memory-loading behavior in [MEMORY.md](MEMORY.md).
 - Create missing files on reruns and preserve existing notes, settings, skills, extensions, plugins, and learning records. Report preserved files; automatic upgrades are outside this initial installer.
 - Reject invalid subject paths, destination symlinks, and file/directory conflicts before writes.
 - Work offline from bundled resources without changing global settings, installing applications, launching processes, configuring sync, publishing, or migrating external study directories.
-- Open the resulting folder as a vault manually in Obsidian; run Pi from that folder and approve project trust when prompted.
+- Open the resulting folder as a vault manually in Obsidian; run the agent from that folder and approve project trust when prompted.
 
-Filesystem provisioning has CLI tests; Quiz and Teach resource loading has a Pi smoke test. Interactive Quiz behavior and the continuity acceptance tests still need live validation.
+Filesystem provisioning has CLI tests; Quiz and Teach resource loading has a Pi smoke test (`pi/tests/smoke-pi.mjs`). Interactive Quiz behavior and the continuity acceptance tests still need live validation.
 
 Both plugins are included by default; Obsidian's first-open vault trust flow remains unchanged. Existing plugin selections and data files are preserved, so older vaults may need the plugins enabled or their folder-note convention reviewed manually. Folder-click navigation remains unverified at runtime. The desktop smoke test verified shared CSS/JavaScript, a local SVG, native MathML, interactive success feedback, and navigation between HTML and Markdown. KaTeX/MathJax, mobile, automatic refresh, and results handoff remain unverified.
 
@@ -225,7 +226,7 @@ Prove one real study day before expanding the system:
 3. Navigate the relevant PDF page from Obsidian.
 4. Invoke `teach` to select or create a lesson from the roadmap and learning records, then work through it with the student.
 5. Record help, result, misconception, and next action.
-6. Start a fresh Pi session and verify it uses the saved mission, preferences, and learning record to select tomorrow's work without duplicate progress updates.
+6. Start a fresh agent session and verify it uses the saved mission, preferences, and learning record to select tomorrow's work without duplicate progress updates.
 7. Click the lessons folder to open its grouped index. Follow a topic heading to its learning-outcome sheet and a lesson entry to its numbered HTML page in an Obsidian tab or split pane. Verify mathematics, diagrams, interactions, shared assets, and navigation back to course sources.
 
 Keep the prototype focused on this complete study-and-resume loop.
